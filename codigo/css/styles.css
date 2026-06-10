@@ -1,0 +1,517 @@
+/* ============================================================
+   Brasil em Órbita — sistema visual
+   Type:  Syne (display/impacto) · Inter (leitura/UI) · Space Mono (dados)
+   ============================================================ */
+
+:root {
+  --display: "Syne", system-ui, sans-serif;
+  --ui: "Inter", system-ui, -apple-system, sans-serif;
+  --mono: "Space Mono", ui-monospace, monospace;
+
+  --ink: #0a0f1e;
+  --ink-2: #0d1b3e;
+  --paper: #eef2fb;
+  --paper-dim: #aab6cf;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--ui);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body.on-agora { overflow: hidden; }
+#root { height: 100%; }
+
+::selection { background: #3b82f6; color: #fff; }
+
+/* ---------------- layout helpers ---------------- */
+.wrap { width: min(1180px, 90vw); margin: 0 auto; }
+.wrap-narrow { width: min(760px, 88vw); margin: 0 auto; }
+
+/* ---------------- snap scroll ---------------- */
+.snap {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+}
+.snap-sec {
+  min-height: 100vh;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  padding: 8vh 0;
+}
+
+/* ---------------- marca / nav ---------------- */
+.marca {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 22px clamp(20px, 4vw, 48px);
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(5,8,18,.65) 0%, transparent 100%);
+}
+.marca > * { pointer-events: auto; }
+.marca__name {
+  display: flex; align-items: center; gap: 10px;
+  color: #fff; text-decoration: none;
+  font-weight: 600; font-size: 16px; letter-spacing: .02em;
+  text-shadow: 0 1px 20px rgba(0,0,0,.85);
+}
+.marca__flag { font-size: 17px; line-height: 1; letter-spacing: 0; }
+.marca__live {
+  display: flex; align-items: center; gap: 8px;
+  background: transparent; border: none; border-radius: 0;
+  border-bottom: 1px solid rgba(255,255,255,.28);
+  color: rgba(255,255,255,.78); font-family: var(--mono); font-size: 11px; letter-spacing: .14em;
+  text-transform: uppercase; padding: 0 0 4px; cursor: pointer;
+  transition: border-color .2s, opacity .2s; opacity: .72;
+}
+.marca__live:hover { background: transparent; border-color: rgba(255,255,255,.62); opacity: 1; }
+.marca__pulse {
+  width: 7px; height: 7px; border-radius: 50%; background: #ef4444;
+  box-shadow: 0 0 0 0 rgba(239,68,68,.6); animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(239,68,68,.55); }
+  70% { box-shadow: 0 0 0 9px rgba(239,68,68,0); }
+  100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+}
+
+/* ---------------- botões ---------------- */
+.btn {
+  font-family: var(--ui); font-size: 15px; font-weight: 600;
+  padding: 14px 26px; border-radius: 4px; cursor: pointer;
+  border: 1px solid transparent; transition: transform .2s, background .25s, color .25s, border-color .25s;
+  display: inline-flex; align-items: center; gap: 9px;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn--primary { background: #f4f7ff; color: #0a0f1e; }
+.btn--primary:hover { background: #fff; box-shadow: 0 10px 40px rgba(120,160,255,.35); }
+.btn--ghost { background: transparent; color: #eaf0ff; border-color: rgba(255,255,255,.4); }
+.btn--ghost:hover { background: rgba(255,255,255,.08); border-color: #fff; }
+.btn--big { font-size: 18px; padding: 18px 34px; }
+.btn__arrow { transition: transform .25s; }
+.btn:hover .btn__arrow { transform: translateY(2px); }
+.btn--big:hover .btn__arrow { transform: translateX(3px); }
+
+/* ---------------- scroll cue ---------------- */
+.hero__cuewrap { position: absolute; bottom: 30px; left: 0; right: 0; display: flex; justify-content: center; }
+.scroll-cue { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.scroll-cue__label { font-family: var(--mono); font-size: 10px; letter-spacing: .22em; text-transform: uppercase; }
+.scroll-cue__line { width: 1px; height: 40px; background: currentColor; animation: cue 2.2s ease-in-out infinite; transform-origin: top; }
+@keyframes cue { 0%,100% { transform: scaleY(.4); opacity: .4; } 50% { transform: scaleY(1); opacity: 1; } }
+
+/* ================= HERO ================= */
+.hero { overflow: hidden; }
+.hero__sky { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 8%, #0d1b3e 0%, #0a0f1e 55%, #060912 100%); z-index: 0; }
+.hero__earth {
+  position: absolute; left: 50%; bottom: -62vw; transform: translateX(-50%);
+  width: 130vw; height: 130vw; border-radius: 50%;
+  background:
+    radial-gradient(60% 50% at 38% 28%, rgba(59,130,246,.18), transparent 60%),
+    radial-gradient(closest-side at 50% 50%, rgba(5,10,30,.22) 0%, transparent 65%),
+    url('https://upload.wikimedia.org/wikipedia/commons/6/61/Blue_Marble_Western_Hemisphere.jpg') center/cover;
+  box-shadow: 0 -2px 60px rgba(59,130,246,.10) inset;
+}
+.hero__atmo {
+  position: absolute; left: 50%; bottom: -62vw; transform: translateX(-50%);
+  width: 130vw; height: 130vw; border-radius: 50%;
+  box-shadow: 0 0 90px 6px rgba(96,165,250,.45), 0 0 220px 30px rgba(59,130,246,.18);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+          mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+}
+.hero__grid {
+  position: absolute; inset: 0; opacity: .07; z-index: 1;
+  background-image: linear-gradient(rgba(140,180,255,.6) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(140,180,255,.6) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask: radial-gradient(120% 80% at 50% 30%, #000, transparent 75%);
+          mask: radial-gradient(120% 80% at 50% 30%, #000, transparent 75%);
+}
+
+.hero__inner { position: relative; z-index: 5; text-align: center; width: min(960px, 90vw); }
+.hero__kicker { font-family: var(--mono); font-size: clamp(12px, 1.5vw, 15px); letter-spacing: .28em; color: rgba(255,255,255,.88); margin: 0 0 26px; }
+.hero__title {
+  font-family: var(--display); font-weight: 800; color: #fff;
+  font-size: clamp(40px, 7vw, 88px); line-height: 1.04; letter-spacing: -.03em;
+  margin: 0; text-wrap: balance;
+}
+.hero__title em { font-style: normal; font-weight: 400; color: #9ec1ff; }
+.hero__sub { font-family: var(--ui); font-weight: 300; font-size: clamp(17px, 2.4vw, 24px); color: #c6d3ee; margin: 26px auto 0; max-width: 30ch; line-height: 1.6; }
+.hero__cta { display: flex; gap: 14px; justify-content: center; margin-top: 40px; flex-wrap: wrap; }
+
+/* ================= PREMISSA ================= */
+.premissa {
+  background:
+    linear-gradient(rgba(10,15,30,.74), rgba(10,15,30,.74)),
+    url('https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/83000/83857/brazil_vir_20130804_lrg.jpg') center/cover;
+  text-align: center;
+}
+.premissa__quiet { font-family: var(--ui); font-weight: 400; font-size: clamp(17px, 2.3vw, 23px); line-height: 1.7; color: #6f7fa0; margin: 0 0 8vh; max-width: 46ch; margin-inline: auto; }
+.premissa__loud { font-family: var(--ui); font-weight: 400; font-size: clamp(20px, 3vw, 32px); line-height: 1.6; color: #dde6f8; margin: 0 0 7vh; text-wrap: pretty; }
+.premissa__punch { font-family: var(--ui); font-style: italic; font-weight: 500; font-size: clamp(22px, 3.4vw, 38px); line-height: 1.4; color: #fff; margin: 0; text-wrap: balance; }
+
+/* ================= CONTEXTO ================= */
+.ctx { text-align: center; }
+.ctx--a {
+  background:
+    linear-gradient(rgba(6,15,6,.70), rgba(6,15,6,.70)),
+    url('https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/1000/1111/modis_central_brazil_lrg.jpg') center/cover;
+}
+.ctx--b { background: #0c1a0c; }
+.ctx__label { font-family: var(--mono); font-size: 12px; letter-spacing: .18em; color: #86d986; margin: 0 0 36px; }
+.ctx__body { font-family: var(--ui); font-weight: 400; font-size: clamp(18px, 2.6vw, 28px); line-height: 1.65; color: #e7f5e7; margin: 0 auto; max-width: 34ch; text-wrap: pretty; }
+.ctx__punch { font-family: var(--ui); font-style: italic; font-weight: 500; font-size: clamp(22px, 3.6vw, 40px); color: #fff; margin: 7vh 0 0; }
+.ctx__after { font-family: var(--ui); font-weight: 400; font-size: clamp(16px, 2vw, 22px); color: #cfe6cf; margin: 6vh auto 0; max-width: 42ch; line-height: 1.65; }
+.ctx__src { font-family: var(--mono); font-size: 11px; color: #5c7a5c; margin: 22px 0 0; letter-spacing: .04em; }
+
+.fatos { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 4vw, 52px); margin-top: 28px; }
+.fato {
+  border-top: 1px solid rgba(134,217,134,.14);
+  border-left: 2px solid rgba(134,217,134,.45);
+  padding: clamp(18px, 2.5vw, 30px) 0 clamp(18px, 2.5vw, 30px) clamp(18px, 2vw, 26px); text-align: left;
+}
+.fato__num { font-family: var(--display); font-weight: 700; font-size: clamp(34px, 5vw, 58px); letter-spacing: -.03em; color: #b6f0b6; line-height: 1; }
+.fato__ctx { font-size: clamp(14px, 1.5vw, 16px); color: #c4d8c4; margin-top: 16px; line-height: 1.45; }
+.fato__nota { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: #7fb87f; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(134,217,134,.16); text-transform: uppercase; }
+
+/* ================= TRANSIÇÃO ================= */
+.trans {
+  background:
+    linear-gradient(rgba(7,11,22,.62), rgba(7,11,22,.62)),
+    url('https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/150000/150300/iss067e070919_lrg.jpg') center/cover;
+  text-align: center;
+}
+.trans__inner { display: flex; flex-direction: column; gap: 3.2vh; }
+.trans__line { font-family: var(--display); font-weight: 500; font-size: clamp(20px, 3.2vw, 36px); line-height: 1.35; color: #8190ad; margin: 0; }
+.trans__line--last { color: #fff; font-weight: 700; }
+
+/* ================= CASO ================= */
+.caso { color: var(--text); }
+.caso__abertura, .caso__fecho { min-height: 100vh; scroll-snap-align: start; display: flex; flex-direction: column; justify-content: center; position: relative; padding: 10vh 0; }
+.caso__abertura-inner { text-align: left; }
+.caso__label { font-family: var(--mono); font-size: 12px; letter-spacing: .18em; margin: 0 0 5vh; }
+.caso__bignum { display: flex; align-items: baseline; gap: clamp(14px, 2vw, 26px); flex-wrap: wrap; }
+.caso__bignum-n { font-family: var(--display); font-weight: 800; font-size: clamp(64px, 14vw, 188px); line-height: .85; letter-spacing: -.04em; }
+.caso__bignum-l { font-family: var(--ui); font-weight: 400; font-size: clamp(15px, 1.8vw, 21px); max-width: 16ch; line-height: 1.4; }
+.caso__abre { font-family: var(--ui); font-weight: 400; font-size: clamp(18px, 2.4vw, 28px); line-height: 1.55; margin: 5vh 0 0; max-width: 26ch; text-wrap: pretty; }
+.caso__title-wrap { display: flex; align-items: center; gap: 16px; margin-top: 6vh; }
+.caso__title-line { width: 40px; height: 2px; flex: none; }
+.caso__title { font-family: var(--mono); font-size: 13px; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; margin: 0; }
+
+/* corpo (scroll livre — snappa ao início, depois rola livre) */
+.caso__corpo { padding: 4vh 0 8vh; scroll-snap-align: start; min-height: 100vh; }
+.caso__prose { font-family: var(--ui); font-weight: 400; font-size: clamp(18px, 2.4vw, 27px); line-height: 1.7; margin: 0; text-wrap: pretty; }
+.caso__corpo > .wrap-narrow > * + * { margin-top: clamp(28px, 5vh, 64px); }
+.caso__figwrap { width: 100%; }
+.caso__figcap { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; margin: 14px 0 0; opacity: .8; }
+.caso__statblock { text-align: center; padding: 3vh 0; }
+.caso__statnum { font-family: var(--display); font-weight: 800; font-size: clamp(56px, 12vw, 150px); line-height: .9; letter-spacing: -.04em; }
+.caso__statlabel { font-family: var(--ui); font-weight: 400; font-size: clamp(14px, 1.6vw, 18px); margin-top: 12px; }
+
+/* ler mais */
+.lermais { }
+.lermais__btn {
+  display: inline-flex; align-items: center; gap: 9px;
+  background: transparent; border: 1px solid; border-radius: 3px;
+  font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+  padding: 10px 18px; cursor: pointer; transition: background .25s;
+}
+.lermais__btn:hover { background: rgba(255,255,255,.05); }
+.lermais__chev { transition: transform .3s; }
+.lermais__body { overflow: hidden; transition: max-height .45s cubic-bezier(.4,0,.2,1), opacity .4s; }
+.lermais__body p { font-family: var(--ui); font-weight: 400; font-size: clamp(15px, 1.7vw, 19px); line-height: 1.7; margin: 22px 0 0; }
+
+/* separador */
+.sep { display: flex; align-items: center; gap: 10px; justify-content: flex-start; padding: 1.5vh 0; }
+.sep__dot { display: none; }
+.sep__line { height: 1px; width: min(56px, 10vw); opacity: .45; }
+
+/* quebra de seção dentro do corpo de um caso */
+.caso__secao { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 5vh 0 3vh; }
+.caso__secao__dot { width: 5px; height: 5px; border-radius: 50%; opacity: .4; }
+
+/* bloco destaque: texto grande centralizado (ex: Katrina 5C) */
+.caso__destaque { text-align: center; padding: 2vh 0; }
+.caso__destaque-linha { font-family: var(--display); font-weight: 500; font-size: clamp(18px, 2.4vw, 30px); line-height: 1.65; margin: 0; color: inherit; }
+
+/* casemap */
+.casemap { margin: 0; }
+.casemap__canvas { width: 100%; height: clamp(260px, 46vh, 460px); border-radius: 14px; overflow: hidden; background: #0a0f1e; border: 1px solid rgba(255,255,255,.08); }
+.casemap__cap { display: flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; margin-top: 14px; }
+.casemap__pin { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 4px rgba(255,255,255,.06); }
+
+/* fechamento */
+.caso__fecho-inner { text-align: center; }
+.caso__fechofrase { font-family: var(--ui); font-style: italic; font-weight: 500; font-size: clamp(24px, 4vw, 48px); line-height: 1.3; margin: 0; position: relative; text-wrap: balance; }
+.caso__quote { font-size: 1.4em; line-height: 0; vertical-align: -.1em; margin-right: 4px; }
+.caso__fonte { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; margin: 32px 0 0; opacity: .85; }
+.caso__livelink {
+  margin-top: 40px; background: transparent; border: none; border-radius: 0;
+  border-bottom: 1px solid rgba(255,255,255,.22);
+  font-family: var(--mono); font-weight: 400; font-size: 12px;
+  letter-spacing: .14em; text-transform: uppercase;
+  padding: 0 0 5px; cursor: pointer;
+  display: inline-flex; gap: 12px; align-items: center;
+  transition: gap .3s, opacity .2s, border-color .2s;
+  opacity: .55;
+}
+.caso__livelink:hover { gap: 22px; opacity: 1; background: transparent; border-color: rgba(255,255,255,.55); }
+
+/* ================= CTA FINAL ================= */
+.cta {
+  background:
+    radial-gradient(120% 100% at 50% 0%, rgba(13,27,62,.78), rgba(6,9,18,.92) 70%),
+    url('https://upload.wikimedia.org/wikipedia/commons/c/cb/The_Blue_Marble_%28remastered%29.jpg') center 55%/cover;
+  text-align: center; overflow: hidden;
+}
+.cta__starfield {
+  position: absolute; inset: 0; opacity: .5;
+  background-image: radial-gradient(1px 1px at 20% 30%, #fff, transparent),
+    radial-gradient(1px 1px at 70% 20%, #cfe0ff, transparent),
+    radial-gradient(1px 1px at 40% 70%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 85% 60%, #fff, transparent),
+    radial-gradient(1px 1px at 55% 45%, #9ec1ff, transparent),
+    radial-gradient(1px 1px at 12% 80%, #fff, transparent),
+    radial-gradient(1px 1px at 90% 88%, #fff, transparent);
+  background-repeat: no-repeat;
+}
+.cta__inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 3vh; }
+.cta__line { font-family: var(--ui); margin: 0; line-height: 1.5; }
+.cta__line--0 { font-family: var(--display); font-weight: 700; font-size: clamp(22px, 3.2vw, 36px); color: #fff; }
+.cta__line--1 { font-size: clamp(16px, 2vw, 22px); font-weight: 400; color: #aebede; max-width: 38ch; }
+.cta__line--2 { font-size: clamp(16px, 2vw, 22px); font-weight: 400; color: #aebede; max-width: 34ch; }
+.cta__line--agora { font-family: var(--mono); font-size: clamp(11px, 1.4vw, 15px); color: #7fb0ff; letter-spacing: .2em; text-transform: uppercase; }
+.cta__line--voce { font-family: var(--ui); font-style: italic; font-weight: 500; font-size: clamp(24px, 3.4vw, 40px); color: #fff; }
+.cta__nasa { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 3vh 0 1vh; }
+.cta__nasa-sub { font-family: var(--mono); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #6b7ea3; }
+
+/* wordmark NASA (estilizado, sem reproduzir o logo) */
+.nasa-wordmark {
+  font-family: var(--ui); font-weight: 700; letter-spacing: .34em; font-size: 34px;
+  color: #e8eefc; padding-left: .34em;
+  background: linear-gradient(90deg, #7fb0ff, #e8eefc); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.nasa-wordmark--sm { font-size: 16px; letter-spacing: .3em; }
+
+/* ============================================================
+   PÁGINA AGORA
+   ============================================================ */
+.agora { height: 100vh; overflow: hidden; display: flex; flex-direction: column; background: #080808; }
+.agora__top {
+  display: flex; align-items: center; gap: 16px;
+  padding: 13px clamp(16px, 3vw, 32px); border-bottom: 1px solid rgba(255,255,255,.06);
+  flex-shrink: 0;
+}
+.agora__back { background: none; border: none; color: rgba(255,255,255,.35); font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; padding: 0; transition: color .2s; }
+.agora__back:hover { color: rgba(255,255,255,.75); }
+.agora__head-center { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.agora__head-title { font-family: var(--display); font-weight: 700; font-size: 17px; color: #e8eef8; letter-spacing: -.01em; }
+.agora__head-dot { width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,.2); flex-shrink: 0; }
+.agora__eonet { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #3e506a; }
+.agora__head-right { min-width: 100px; text-align: right; }
+.chip {
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.14); color: #aebede;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 6px 13px; border-radius: 100px; cursor: pointer;
+  transition: all .2s;
+}
+.chip--on { background: #2a4a8f; border-color: #5d8be0; color: #fff; }
+
+.agora__intro { padding: clamp(20px, 3vw, 34px) clamp(16px, 3vw, 32px) 0; }
+.agora__introtxt { font-family: var(--ui); font-weight: 400; font-size: clamp(15px, 1.8vw, 20px); line-height: 1.65; color: #c6d3ee; max-width: 70ch; margin: 0; }
+.agora__introtxt strong { color: #e8eefc; font-weight: 600; }
+.agora__introtxt--sub { font-size: clamp(13px, 1.5vw, 16px); color: #9fb2d8; margin-top: 10px; }
+.agora__introtxt--invite { font-family: var(--ui); font-style: italic; font-weight: 400; font-size: clamp(15px, 1.8vw, 20px); color: #c6d3ee; margin-top: 14px; }
+.agora__srcflag { display: inline-block; font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+.agora__srcflag.is-live { color: #5cb882; }
+.agora__srcflag.is-mock { color: #c4a456; }
+
+.contadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; padding: 14px clamp(16px, 3vw, 28px); flex-shrink: 0; }
+.contador {
+  text-align: left; cursor: pointer;
+  background: rgba(255,255,255,.022); border: 1px solid rgba(255,255,255,.07);
+  border-radius: 10px; padding: 14px 16px;
+  transition: background .15s, border-color .15s, opacity .15s; opacity: .35;
+}
+.contador--on { opacity: 1; background: color-mix(in srgb, var(--c) 9%, rgba(255,255,255,.02)); border-color: color-mix(in srgb, var(--c) 50%, transparent); }
+.contador:hover:not([disabled]) { opacity: .72; background: rgba(255,255,255,.04); }
+.contador:disabled { cursor: default; opacity: .2; }
+.contador__num { display: block; font-family: var(--display); font-weight: 700; font-size: clamp(24px, 3.2vw, 36px); line-height: 1; color: var(--c); }
+.contador__lbl { display: block; font-family: var(--ui); font-size: 11px; letter-spacing: .03em; color: #7a8ba8; margin-top: 6px; }
+
+.agora__mapwrap { position: relative; flex: 1; min-height: 0; margin: 0 clamp(16px, 3vw, 32px) 16px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.07); }
+.agora__map { position: absolute; inset: 0; background: #0a0f1e; }
+
+.agora__overlay { position: absolute; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: rgba(0,0,0,.84); backdrop-filter: blur(3px); }
+.agora__overtxt { font-family: var(--ui); font-weight: 400; font-size: clamp(16px, 2vw, 22px); color: #cdd9f0; margin: 0; text-align: center; }
+.agora__overtxt--err { color: #fca5a5; }
+.loader { position: relative; display: flex; align-items: center; justify-content: center; width: 90px; height: 90px; }
+.loader__ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(125,176,255,.2); border-top-color: #7db0ff; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.agora__nofilter {
+  position: absolute; z-index: 900; left: 50%; bottom: 24px; transform: translateX(-50%);
+  background: rgba(0,0,0,.88); border: 1px solid rgba(255,255,255,.12); color: #c6d3ee;
+  font-family: var(--ui); font-size: 13px; padding: 12px 20px; border-radius: 6px; text-align: center;
+  max-width: 88%;
+}
+
+.agora__connect {
+  display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap;
+  padding: 18px clamp(16px, 3vw, 32px); margin-top: 16px;
+  border-top: 1px solid rgba(255,255,255,.07);
+}
+.agora__connect span { font-family: var(--ui); font-weight: 400; font-size: clamp(13px, 1.6vw, 17px); color: #aebede; text-align: center; }
+.agora__connect-btn { background: #f4f7ff; color: #0a0f1e; border: none; font-family: var(--ui); font-weight: 600; font-size: 14px; padding: 11px 20px; border-radius: 4px; cursor: pointer; transition: transform .2s; }
+.agora__connect-btn:hover { transform: translateY(-2px); }
+
+/* ---- Leaflet: pins + popups ---- */
+.eonet-pin { display: block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 22%, transparent), 0 0 10px color-mix(in srgb, var(--c) 40%, transparent); position: relative; }
+.eonet-pin::after { display: none; }
+
+.leaflet-popup.eonet-popup .leaflet-popup-content-wrapper { background: #0d1426; color: #e6edfb; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 16px 50px rgba(0,0,0,.5); }
+.leaflet-popup.eonet-popup .leaflet-popup-tip { background: #0d1426; }
+.leaflet-popup.eonet-popup .leaflet-popup-content { margin: 14px 16px; }
+.pop { display: flex; flex-direction: column; gap: 6px; min-width: 180px; }
+.pop-cat { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--c); }
+.pop-title { font-family: var(--ui); font-size: 15px; font-weight: 600; line-height: 1.3; }
+.pop-date { font-family: var(--mono); font-size: 11px; color: #8b9cc0; }
+.pop-link { font-family: var(--ui); font-weight: 600; font-size: 13px; color: var(--c); text-decoration: none; margin-top: 4px; }
+.pop-link--off { color: #6b7ea3; }
+.leaflet-container { font-family: var(--ui); background: #0a0f1e; }
+.leaflet-control-zoom a { background: #0d1426 !important; color: #cdd9f0 !important; border-color: rgba(255,255,255,.12) !important; }
+
+/* ---- image-slot: integração com tema escuro ---- */
+image-slot::part(frame) {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.10);
+}
+image-slot::part(ring) {
+  border-color: rgba(255,255,255,.18);
+}
+image-slot::part(empty) {
+  color: rgba(255,255,255,.35);
+  gap: 14px;
+}
+
+/* ---- aprimoramentos visuais ---- */
+
+/* hero: gradiente animado no trecho em destaque do título */
+.hero__title em {
+  background: linear-gradient(135deg, #7fb0ff 0%, #c4d8ff 50%, #7fb0ff 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 9s linear infinite;
+}
+@keyframes shimmer { to { background-position: 200% center; } }
+
+/* caso: abertura com destaque visual no número */
+.caso__bignum-n {
+  text-shadow: 0 0 80px color-mix(in srgb, var(--accent, currentColor) 30%, transparent);
+}
+
+/* caso: fecho com glow sutil na frase */
+.caso__fechofrase {
+  text-shadow: 0 2px 40px rgba(0,0,0,.4);
+}
+
+/* caso: corpo com separação visual do fundo do caso */
+.caso__corpo {
+  border-top: 1px solid rgba(255,255,255,.04);
+  border-bottom: 1px solid rgba(255,255,255,.04);
+}
+
+/* caso: stat block com destaque */
+.caso__statnum {
+  text-shadow: 0 0 60px color-mix(in srgb, var(--accent, currentColor) 35%, transparent);
+}
+
+
+/* CTA: estrelas com mais profundidade */
+.cta__starfield {
+  opacity: .6;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, #fff, transparent),
+    radial-gradient(1px 1px at 70% 20%, #cfe0ff, transparent),
+    radial-gradient(1px 1px at 40% 70%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 85% 60%, #fff, transparent),
+    radial-gradient(1px 1px at 55% 45%, #9ec1ff, transparent),
+    radial-gradient(1px 1px at 12% 80%, #fff, transparent),
+    radial-gradient(1px 1px at 90% 88%, #fff, transparent),
+    radial-gradient(1px 1px at 33% 55%, #ddeeff, transparent),
+    radial-gradient(1.5px 1.5px at 60% 10%, #fff, transparent),
+    radial-gradient(1px 1px at 77% 75%, #cfe0ff, transparent);
+  background-repeat: no-repeat;
+}
+
+/* ---- backgrounds dos casos e ctx--b ---- */
+
+/* Contexto3B — potencial desperdiçado — pivôs de irrigação Cerrado */
+.ctx--b {
+  background:
+    linear-gradient(rgba(6,12,6,.75), rgba(6,12,6,.75)),
+    url('https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/153000/153978/brazilag_oli2_20240626_lrg.jpg') center/cover;
+}
+
+/* RS 2024 — abertura e fecho */
+.caso[data-screen-label="Enchentes no Rio Grande do Sul"] .caso__abertura,
+.caso[data-screen-label="Enchentes no Rio Grande do Sul"] .caso__fecho {
+  background:
+    linear-gradient(rgba(8,13,26,.76), rgba(8,13,26,.76)),
+    url('https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/152000/152795/portoalegre_amo_20240506_lrg.jpg') center/cover;
+}
+
+/* Katrina 2005 — abertura e fecho */
+.caso[data-screen-label="Furacão Katrina"] .caso__abertura,
+.caso[data-screen-label="Furacão Katrina"] .caso__fecho {
+  background:
+    linear-gradient(rgba(22,7,0,.78), rgba(22,7,0,.78)),
+    url('https://upload.wikimedia.org/wikipedia/commons/8/8f/Aerial_view_of_SFNO_after_Hurricane_Katrina_edit.jpg') center/cover;
+}
+
+/* Japão 2011 — abertura e fecho */
+.caso[data-screen-label="Terremoto e Tsunami no Japão"] .caso__abertura,
+.caso[data-screen-label="Terremoto e Tsunami no Japão"] .caso__fecho {
+  background:
+    linear-gradient(rgba(8,16,30,.78), rgba(8,16,30,.78)),
+    url('https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/77000/77352/ishinomaki_ast_2011073.jpg') center/cover;
+}
+
+/* Agro Brasil — abertura e fecho */
+.caso[data-screen-label="Agronegócio no Brasil"] .caso__abertura,
+.caso[data-screen-label="Agronegócio no Brasil"] .caso__fecho {
+  background:
+    linear-gradient(rgba(14,22,5,.72), rgba(14,22,5,.72)),
+    url('https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/153000/153978/brazilag_oli2_20240626_lrg.jpg') center/cover;
+}
+
+/* ---------------- responsivo ---------------- */
+@media (max-width: 720px) {
+  .fatos { grid-template-columns: 1fr; }
+  .caso__bignum { gap: 10px; }
+  .agora__demo { width: 100%; margin-left: 0; }
+  .hero__cta { flex-direction: column; align-items: center; }
+  .hero__cta .btn { width: min(320px, 90vw); justify-content: center; }
+}
+
+@media (max-width: 480px) {
+  .contadores { gap: 8px; }
+  .contador { flex: 1 1 120px; min-width: 110px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue__line, .marca__pulse,
+  .hero__title em { animation: none !important; }
+}

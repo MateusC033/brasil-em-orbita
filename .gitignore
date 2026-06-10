@@ -1,0 +1,29 @@
+# documentação interna (não vai para o repo público)
+doc/
+
+# imagens geradas externamente (Gemini)
+imagens/
+
+# estado local dos image-slots (gerado em runtime)
+.image-slots.state.json
+codigo/.image-slots.state.json
+
+# sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# editores
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# node (se eventualmente usar build)
+node_modules/
+dist/
+.env
+.env.local
+
+# claude
+.claude/

@@ -1,0 +1,11 @@
+{
+  "name": "brasil-em-orbita",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "npx serve@14 codigo --listen $PORT"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
